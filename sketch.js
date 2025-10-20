@@ -68,7 +68,7 @@ let stepcounter = 0, numsteps = 1000;
 let volumestep, molsstep, tempstep, pressstep;
 let pressure = 0, startPressure, mols, temperature, volume, speed;
 let rectx, recty = -300;
-let rightb, leftb, topb, bottomb, maxy = 620;
+let rightb, leftb, topb, bottomb, maxy = -1;
 let pressurepointy = new Array(numsteps + 1);
 let volumepointy = new Array(numsteps + 1);
 let molspointy = new Array(numsteps + 1);
@@ -83,13 +83,13 @@ function setup() {
   checkLimits();
   
   // Set the change in volume/temp over the total steps
-  volumestep = (finalvolume - startvolume) / numsteps;
-  tempstep = (starttemperature - finaltemperature) / numsteps;
+  // volumestep = (finalvolume - startvolume) / numsteps;
+  // tempstep = (starttemperature - finaltemperature) / numsteps;
   
   //get the starting pressure
-  startPressure = (mols * starttemperature * R) / startvolume;
-  pressurepointy[0] = startPressure;
-  pressurepointy[0] = 0;
+  // startPressure = (mols * starttemperature * R) / startvolume;
+  // pressurepointy[0] = startPressure;
+  // pressurepointy[0] = 0;
   
   // Ensure only one I variable
   let oneD = false;
@@ -175,7 +175,6 @@ function setup() {
 function draw() {
   // calculate values for next step
   if (stepcounter < numsteps) {
-    stepcounter++;
     //calculate I (and C) values
     if (volumetype != D) {
       volume = volume + volumestep;
@@ -220,7 +219,21 @@ function draw() {
     molspointy[stepcounter] = mols;
     temperaturepointy[stepcounter] = temperature;
     pressurepointy[stepcounter] = pressure;
+    
+    stepcounter++;
   }
+  
+  // calculate ymax
+  volmax = max(volumepointy.slice(0, stepcounter));
+  molsmax = max(molspointy.slice(0, stepcounter));
+  tempmax = max(temperaturepointy.slice(0, stepcounter));
+  console.log(tempmax);
+  console.log(temperaturepointy.slice(0, stepcounter));
+  pressmax = max(pressurepointy.slice(0, stepcounter));
+  tempmax = max(volmax, molsmax, tempmax, pressmax);
+  // if (maxy == -1) { maxy = tempmax + 100; }
+  // if (tempmax > maxy + 80) { maxy = tempmax + 100; }
+  maxy = tempmax + 20;
   
   // calculate speed of particles
   speed = (temperature/100) + speedScale;
@@ -417,11 +430,25 @@ function barGraph() { // make the bar graph
 }
 
 function lineGraph() { //make the line graph
+  fill(255);
+  stroke(255);
   let base = height-30 +recty;
+  rect(275, 0, width - 20, base);
   strokeWeight(3);
   //draw lines
+  fill(0);
+  stroke(0);
   line(275,0,275,base);
   line(275,base,width-20,base);
+  // draw tick marks
+  for (let a = 1; a < ceil(maxy/100); a++) {
+    line(270, base - (a * 100)/maxy * base, 280,base - (a * 100)/maxy * base);
+    if (a%4 == 0) {
+    strokeWeight(1);
+    text(a*100,245,base - (a * 100)/maxy * base);
+    strokeWeight(3);
+    }
+  }
 
   for(let a = 1; a < stepcounter; a++){  //pressure line
     stroke("#3C24DE");//volume
